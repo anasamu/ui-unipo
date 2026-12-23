@@ -17,7 +17,7 @@ import { useSiakadTable } from '../siakad/tabel';
 import { berkasPusat, isiPath, judulBaris, judulOperasi, keabsahanAksi, labelKolom, labelNilai, nilaiKunci, paramPath, pilihKolom, punyaScope } from './aturan';
 import { FormulirSkema, sumberDariAcuan, useFormulirSkema, type FormulirSkemaProps } from './isian';
 import { PanelForm } from '../components/formulir';
-import { useKatalog, useSumber, type SumberState } from './katalog';
+import { useEndpoint, useKatalog, useSumber, type RujukanEndpoint, type SumberState } from './katalog';
 import { AlurStatus, DetailBaris, NilaiSel } from './tampil';
 import type { Baris, Operasi, Skema } from './tipe';
 
@@ -106,6 +106,38 @@ export function TabelSumber({ sumber: id, induk, query, kolom, sel, onRowClick, 
   );
 }
 
+export interface TabelEndpointProps extends Omit<TabelSumberProps, 'sumber' | 'induk' | 'muatUlang'> {
+  /** Endpoint GET yang mengembalikan daftar, mis. `'GET /v1/mahasiswa/{nim}/krs'`. */
+  endpoint: RujukanEndpoint;
+  /** Nilai `{nama}` di jalur, mis. `{ nim: '2025001' }`. */
+  jalur?: Record<string, string | number>;
+  /** Nama data untuk judul CSV, pencarian, dan keadaan kosong. Bawaan dari ringkasan API. */
+  judul?: string;
+  /** Kolom kunci baris. Bawaan `id`. */
+  kunci?: string;
+}
+
+/** Tabel untuk endpoint daftar mana pun: kolom, saringan, urutan, halaman, dan ekspor diambil dari keterangan API. */
+export function TabelEndpoint({ endpoint, jalur, judul, kunci, perPage = 20, ...tabel }: TabelEndpointProps) {
+  const e = useEndpoint(endpoint);
+  if (e.loading) return <Skeleton height={240} />;
+  if (e.error || !e.op) return <GalatApi error={e.error} title="Endpoint tidak dapat dimuat" />;
+  const op = e.op;
+  if (op.m !== 'GET' || op.r !== 'list') return <Empty title="Endpoint ini tidak mengembalikan daftar" description="Pakai RincianEndpoint untuk satu data, atau FormEndpoint untuk mengirim data." bordered />;
+  const kurang = paramPath(op.path).filter((p) => jalur?.[p] == null || jalur[p] === '');
+  if (kurang.length) return <Empty title={`Pilih ${kurang.map((k) => labelKolom(k).toLowerCase()).join(' dan ')} lebih dulu`} bordered />;
+  const nama = judul ?? judulOperasi(op).replace(/^(daftar|cari|lihat|semua)\s+/i, '');
+  const st: SumberState = {
+    modul: undefined,
+    loading: false,
+    error: null,
+    op: () => op,
+    skemaBaris: e.skemaBaris,
+    sumber: { id: op.path, tag: op.tag, title: nama.charAt(0).toUpperCase() + nama.slice(1), base: op.path, key: kunci, actions: [], children: [] },
+  };
+  return <TabelSumberDalam key={op.id} st={st} list={op} induk={jalur} perPage={perPage} {...tabel} />;
+}
+
 function TabelSumberDalam({ st, list, induk, query, kolom, sel, onRowClick, rowActions, actions, perPage, syncUrl, className }: Omit<TabelSumberProps, 'sumber'> & { st: SumberState; list: Operasi }) {
   const tetap = Object.keys(query ?? {});
   const fields = React.useMemo(() => saringanDariOperasi(list, [...tetap, ...paramPath(list.path)]), [list, tetap.join()]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -122,6 +154,9 @@ function TabelSumberDalam({ st, list, induk, query, kolom, sel, onRowClick, rowA
     syncUrl,
   });
   const rows = Array.isArray(t.data) ? t.data : undefined;
+  // Endpoint tanpa halaman mengirim semua baris sekaligus: halaman dan urutannya dikerjakan di browser.
+  const semuaBaris = !list.pa?.some((p) => p.nm === 'page') && t.meta?.total == null;
+  const { page: _p, perPage: _pp, total: _t, onPageChange: _op, onPerPageChange: _opp, exportAll: _ea, ...tanpaHalaman } = t.tableProps;
   const { semua, awal } = pilihKolom(st.skemaBaris, rows ?? [], 6);
   const tampil = kolom ?? awal;
   const columns: DataColumn<Baris>[] = semua
@@ -130,7 +165,7 @@ function TabelSumberDalam({ st, list, induk, query, kolom, sel, onRowClick, rowA
       key: k,
       header: labelKolom(k),
       label: labelKolom(k),
-      sortable: bisaUrut,
+      sortable: bisaUrut || semuaBaris,
       defaultHidden: !tampil.includes(k),
       cell: sel?.[k] ?? ((b: Baris) => <NilaiSel nama={k} value={b[k]} skema={st.skemaBaris?.pr?.[k]} />),
       value: (b: Baris) => (b[k] == null || typeof b[k] === 'object' ? '' : b[k]),
@@ -139,7 +174,7 @@ function TabelSumberDalam({ st, list, induk, query, kolom, sel, onRowClick, rowA
   return (
     <DataTable<Baris>
       className={className}
-      {...t.tableProps}
+      {...(semuaBaris ? tanpaHalaman : t.tableProps)}
       rows={rows}
       columns={columns}
       rowKey={(b) => String(nilaiKunci(b, st.sumber?.key) ?? JSON.stringify(b))}

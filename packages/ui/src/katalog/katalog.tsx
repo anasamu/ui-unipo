@@ -136,3 +136,61 @@ export function useSumber(id: string): SumberState {
     skemaBaris,
   };
 }
+
+// ================================================================ Endpoint mana pun
+/**
+ * Penunjuk endpoint: `'GET /v1/mahasiswa/{nim}'`, atau objek dengan metode dan jalur seperti hasil
+ * `cariEndpoint('mahasiswa.getByNim')` dari `unipo-siakad-sdk/katalog`.
+ */
+export type RujukanEndpoint = string | { metode: string; jalur: string };
+
+export interface EndpointKatalog {
+  op: Operasi;
+  /** Skema satu baris hasil, bila diterangkan API. */
+  skemaBaris: Skema | undefined;
+}
+
+const kodeEndpoint = (e: RujukanEndpoint) => (typeof e === 'string' ? e.trim().replace(/\s+/, ' ') : `${e.metode} ${e.jalur}`).replace(/^[a-z]+/, (m) => m.toUpperCase());
+
+/** Cari satu endpoint di katalog (tanpa React). Melempar galat bila tidak ada. */
+export async function cariEndpointKatalog(endpoint: RujukanEndpoint, katalog: Pick<KatalogContextValue, 'indeks' | 'muat'> = { indeks: INDEKS_KATALOG, muat: muatBawaan }): Promise<EndpointKatalog> {
+  const kode = kodeEndpoint(endpoint);
+  const [metode, jalur = ''] = kode.split(' ');
+  if (!jalur.startsWith('/v1/')) throw new Error(`Tulis endpoint sebagai metode dan jalur, mis. "GET /v1/mahasiswa". Yang diterima: "${kode}".`);
+  const calon = katalog.indeks.segmen?.[jalur.split('/')[2] ?? ''] ?? katalog.indeks.modul.map((m) => m.key);
+  // Modul yang paling mungkin dicoba lebih dulu, jadi biasanya hanya satu berkas katalog yang dimuat.
+  const tebakan = modulUntukSumber(katalog.indeks, jalur) ?? modulUntukSumber(katalog.indeks, jalur.replace(/\/[^/]+$/, ''));
+  for (const k of [...new Set([...(tebakan ? [tebakan] : []), ...calon])]) {
+    const m = await katalog.muat(k);
+    const op = Object.values(m.ops).find((o) => o.m === metode && o.path === jalur);
+    if (op) return { op, skemaBaris: op.it ? m.skema[op.it] : undefined };
+  }
+  throw new Error(`Endpoint "${kode}" tidak ada di katalog unipo-ui.`);
+}
+
+export interface EndpointState {
+  op: Operasi | undefined;
+  skemaBaris: Skema | undefined;
+  loading: boolean;
+  error: Error | null;
+}
+
+/** Keterangan satu endpoint dari katalog: parameter, isian, skema hasil, dan scope. */
+export function useEndpoint(endpoint: RujukanEndpoint): EndpointState {
+  const { indeks, muat } = useKatalog();
+  const kode = kodeEndpoint(endpoint);
+  const [state, setState] = React.useState<EndpointState & { kode: string }>({ kode, op: undefined, skemaBaris: undefined, loading: true, error: null });
+  React.useEffect(() => {
+    let hidup = true;
+    setState((s) => (s.kode === kode && s.loading ? s : { kode, op: undefined, skemaBaris: undefined, loading: true, error: null }));
+    cariEndpointKatalog(kode, { indeks, muat }).then(
+      (e) => hidup && setState({ kode, ...e, loading: false, error: null }),
+      (error: Error) => hidup && setState({ kode, op: undefined, skemaBaris: undefined, loading: false, error }),
+    );
+    return () => {
+      hidup = false;
+    };
+  }, [kode, indeks, muat]);
+  // Render pertama setelah endpoint diganti tidak boleh memakai keterangan endpoint lama.
+  return state.kode === kode ? state : { op: undefined, skemaBaris: undefined, loading: true, error: null };
+}

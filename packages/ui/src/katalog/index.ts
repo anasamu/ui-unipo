@@ -10,5 +10,6 @@ export * from './tampil';
 export * from './kelola';
 export * from './modul';
 export * from './wizard';
+export * from './endpoint';
 export { IkonKatalog } from './ikon';
 export * from './formulir-fitur';

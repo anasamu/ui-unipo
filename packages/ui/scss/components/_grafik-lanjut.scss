@@ -1,0 +1,438 @@
+@use '../mixins' as *;
+
+// ================================================================ GrafikSebar
+.u-sebar-sumbu {
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-xs);
+  &[data-sumbu='x'] {
+    text-align: end;
+  }
+}
+.u-sebar-titik {
+  position: absolute;
+  translate: -50% 50%;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: color-mix(in oklab, currentColor 45%, transparent);
+  outline: none;
+  &[data-gelembung] {
+    background: color-mix(in oklab, currentColor 28%, transparent);
+  }
+  &:is(:hover, :focus-visible) {
+    z-index: 1;
+    background: currentColor;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.u-sebar-tren {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  line {
+    stroke: var(--u-muted-foreground);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+}
+
+// ================================================================ GrafikRadar
+.u-radar {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--u-space-4);
+  margin: 0;
+  min-width: 0;
+  > .u-legend {
+    grid-column: 1 / -1;
+  }
+}
+.u-radar-bidang {
+  width: 100%;
+  margin-inline: auto;
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+}
+.u-radar-kisi {
+  fill: none;
+  stroke: var(--u-border);
+  vector-effect: non-scaling-stroke;
+}
+.u-radar-label {
+  fill: var(--u-muted-foreground);
+  font-size: 11px;
+}
+.u-radar-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--u-text-sm);
+  font-variant-numeric: tabular-nums;
+  :is(th, td) {
+    padding: var(--u-space-2);
+    border-bottom: 1px solid var(--u-border);
+    font-weight: var(--u-weight-regular);
+    text-align: end;
+    &:first-child {
+      padding-inline-start: 0;
+      text-align: start;
+    }
+  }
+  thead th {
+    color: var(--u-muted-foreground);
+    font-size: var(--u-text-xs);
+  }
+  tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+}
+
+// ================================================================ PetaPanas
+@mixin tingkat-panas {
+  &[data-tingkat='0'] {
+    background: var(--u-muted);
+  }
+  @each $t, $p in (1: 18%, 2: 36%, 3: 56%, 4: 78%, 5: 100%) {
+    &[data-tingkat='#{$t}'] {
+      background: color-mix(in oklab, var(--panas) $p, var(--u-card));
+    }
+  }
+  &[data-tingkat='kosong'] {
+    background: repeating-linear-gradient(135deg, var(--u-muted) 0 3px, transparent 3px 6px);
+  }
+}
+.u-panas {
+  --panas: var(--u-primary);
+  position: relative;
+  display: grid;
+  gap: var(--u-space-3);
+  min-width: 0;
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-size: var(--u-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    padding: var(--u-space-1);
+    color: var(--u-muted-foreground);
+    font-weight: var(--u-weight-regular);
+    white-space: nowrap;
+  }
+  tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-inline-end: var(--u-space-2);
+    background: var(--u-card);
+    text-align: start;
+  }
+  tbody td {
+    min-width: 2rem;
+    height: 2rem;
+    border-radius: var(--u-radius-sm);
+    text-align: center;
+    @include tingkat-panas;
+    &:is([data-tingkat='4'], [data-tingkat='5']) {
+      color: var(--u-primary-foreground);
+    }
+  }
+}
+.u-panas-gulir {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.u-panas-skala {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-xs);
+  i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+    @include tingkat-panas;
+    &:first-of-type {
+      margin-inline-start: var(--u-space-1);
+    }
+    &:last-of-type {
+      margin-inline-end: var(--u-space-1);
+    }
+  }
+}
+.u-panas-kisi {
+  display: grid;
+  grid-template-columns: 2rem repeat(var(--pekan), minmax(0.75rem, 1.125rem));
+  grid-template-rows: 1.25rem repeat(7, auto);
+  gap: 3px;
+  padding: 3px;
+}
+.u-panas-bulan,
+.u-panas-hari {
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+.u-panas-bulan {
+  grid-row: 1;
+}
+.u-panas-hari {
+  grid-column: 1;
+  align-self: center;
+}
+.u-panas-kotak {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  @include tingkat-panas;
+  &:is(button) {
+    cursor: pointer;
+  }
+  &:hover {
+    outline: 1px solid var(--u-foreground);
+  }
+  &:focus-visible {
+    @include focus-ring(1px);
+  }
+}
+
+// ================================================================ PetaPohon
+.u-pohon-peta {
+  position: relative;
+  min-width: 0;
+  > ul {
+    list-style: none;
+    position: relative;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    position: absolute;
+    padding: 1.5px;
+  }
+}
+.u-pohon-petak {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: var(--u-space-2);
+  border: 0;
+  border-radius: var(--u-radius-sm);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--petak) var(--kuat), var(--u-card));
+  color: var(--u-foreground);
+  font: inherit;
+  font-size: var(--u-text-sm);
+  line-height: var(--u-leading-snug);
+  text-align: start;
+  > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  b {
+    font-weight: var(--u-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  &[data-kecil] > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  &:is(button) {
+    cursor: pointer;
+  }
+  &:hover {
+    box-shadow: inset 0 0 0 1.5px var(--petak);
+  }
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+}
+
+// ================================================================ BaganGantt
+.u-gantt {
+  --nama: 13rem;
+  --lebar-kolom: 6rem;
+  container-type: inline-size;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--u-border);
+  border-radius: calc(var(--u-radius) + 2px);
+  background: var(--u-card);
+  font-size: var(--u-text-sm);
+  &[data-skala='pekan'] {
+    --lebar-kolom: 4rem;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+.u-gantt-isi {
+  position: relative;
+  min-width: calc(var(--nama) + var(--kolom) * var(--lebar-kolom));
+  @container (max-width: 40rem) {
+    --nama: 9rem;
+  }
+}
+.u-gantt-kepala,
+.u-gantt-baris {
+  display: grid;
+  grid-template-columns: var(--nama) minmax(0, 1fr);
+  border-bottom: 1px solid var(--u-border);
+}
+section:last-child > ul > .u-gantt-baris:last-child {
+  border-bottom: 0;
+}
+.u-gantt-kepala {
+  min-height: 2.25rem;
+  background: var(--u-surface);
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-xs);
+  .u-gantt-nama {
+    justify-content: center;
+    background: var(--u-surface);
+  }
+  .u-gantt-lajur > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding-inline: var(--u-space-2);
+    border-inline-start: 1px solid var(--u-border);
+    white-space: nowrap;
+    &:first-child {
+      border-inline-start: 0;
+    }
+  }
+}
+.u-gantt-nama {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--u-space-2) var(--u-space-3);
+  border: 0;
+  border-inline-end: 1px solid var(--u-border);
+  background: var(--u-card);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  &:is(button) {
+    cursor: pointer;
+    &:hover .u-gantt-label {
+      color: var(--u-primary);
+    }
+    &:focus-visible {
+      @include focus-ring(-2px);
+    }
+  }
+}
+.u-gantt-label {
+  @include truncate;
+  font-weight: var(--u-weight-medium);
+}
+.u-gantt-ket {
+  @include truncate;
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-xs);
+}
+.u-gantt-grup {
+  margin: 0;
+  border-bottom: 1px solid var(--u-border);
+  background: var(--u-surface);
+  font-size: var(--u-text-sm);
+  font-weight: var(--u-weight-semibold);
+  padding: var(--u-space-2) var(--u-space-3);
+}
+.u-gantt-lajur {
+  position: relative;
+}
+.u-gantt-baris {
+  --nada: var(--u-primary);
+  @each $n in (success, warning, danger, info) {
+    &[data-nada='#{$n}'] {
+      --nada: var(--u-#{$n});
+    }
+  }
+  &[data-nada='neutral'] {
+    --nada: var(--u-muted-foreground);
+  }
+}
+.u-gantt-batang {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  min-width: 6px;
+  height: 1.25rem;
+  border-radius: var(--u-radius-sm);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--nada) 28%, var(--u-card));
+  i {
+    display: block;
+    height: 100%;
+    background: var(--nada);
+  }
+}
+.u-gantt-tonggak {
+  position: absolute;
+  top: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  translate: -50% -50%;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: var(--nada);
+}
+.u-gantt-kini {
+  position: absolute;
+  inset: 0 0 0 var(--nama);
+  z-index: 1;
+  pointer-events: none;
+  i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-inline-start: 1.5px solid var(--u-danger);
+    font-style: normal;
+  }
+  span {
+    position: absolute;
+    top: 0;
+    padding: 0 var(--u-space-1);
+    background: var(--u-danger);
+    color: var(--u-neutral-0);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+}
