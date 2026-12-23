@@ -1,5 +1,17 @@
 # Catatan perubahan
 
+## 1.66.0 (2026-12-23)
+
+- **Komponen untuk endpoint mana pun** (`unipo-ui/katalog`): `TabelEndpoint`, `RincianEndpoint`, `FormEndpoint`, dan `UjiEndpoint` menerima `endpoint="GET /v1/..."` atau hasil `cariEndpoint()` dari `unipo-siakad-sdk/katalog`. Kolom, saringan, isian wajib, pilihan, dan galat 422 per isian diambil dari katalog API. `useEndpoint` dan `cariEndpointKatalog` untuk pemakaian sendiri; hanya modul yang memuat endpoint itu yang diunduh.
+- Katalog dibuat ulang dari OpenAPI SDK 3.0.0: 65 modul, 1.198 sumber data, 4.669 operasi. `unipo-siakad-sdk` 3.x didukung.
+- **Susun dan pindah**: `DaftarUrut`, `PapanKanban` (+ `terapkanPindah`), `PindahDaftar`. Tetikus, sentuhan, dan papan ketik.
+- **Karosel dan foto**: `Karosel` (penuh, intip, kartu), `PenampilGambar` (kisi, mosaik, pita), `GeserBanding`; **tata letak**: `PanelBagi`.
+- **Menu dan panduan**: `MenuKonteks`, `KartuIntip`, `TombolPisah`, `TurPanduan` (+ `useTurSekali`).
+- **Grafik**: `GrafikAreaTumpuk`, `GrafikSebar`, `GrafikRadar`, `PetaPanas`, `PetaPanasKalender`, `PetaPohon`, `BaganGantt`. Bagian yang dipakai bersama grafik lama dipindah ke `lib/bantu-grafik.tsx` tanpa mengubah API-nya.
+- **Isian**: `IsianSandi`, `IsianPola` (NIK, NPWP, telepon, atau pola sendiri), `TandaTangan`, `PotongGambar` (+ `hasilPotong`).
+- **Pembanding dan data**: `TabelBanding`, `BandingTeks`, `PenampilJson`, `DaftarVirtual`, `GulirMuat`; **percakapan**: `Komentar`, `HitungMundur`.
+- Uji `test/komponen-umum-baru.test.tsx` dan `test/endpoint.test.tsx`; delapan halaman galeri baru.
+
 ## 1.65.1 (2026-11-22)
 
 - `DataTable`: baris yang `rowActions`-nya mengembalikan daftar kosong tidak lagi menampilkan tombol titik tiga yang membuka menu kosong (mis. kode pemasangan yang sudah dipakai di Pustikom).

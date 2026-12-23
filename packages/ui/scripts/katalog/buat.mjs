@@ -447,6 +447,12 @@ for (const m of MODUL) {
 }
 // Peta path sumber -> modul, supaya <Fitur sumber="/v1/..."> tahu modul mana yang dimuat.
 indeks.peta = Object.fromEntries([...resources.values()].filter((r) => indeks.modul.some((m) => m.key === r.modul)).map((r) => [r.id, r.modul]));
+// Segmen path -> modul yang memuatnya, supaya endpoint mana pun ("POST /v1/...") bisa dicari tanpa memuat semua modul.
+indeks.segmen = {};
+for (const o of ops) {
+  const daftar = (indeks.segmen[segs(o.path)[1]] ??= []);
+  if (!daftar.includes(o.modul)) daftar.push(o.modul);
+}
 berkas.set('indeks.json', JSON.stringify(indeks));
 
 // Impor dinamis per modul: bundler memecah tiap modul jadi berkas sendiri, dimuat saat modul dibuka.

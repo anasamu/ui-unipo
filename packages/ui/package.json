@@ -1,6 +1,6 @@
 {
   "name": "unipo-ui",
-  "version": "1.65.1",
+  "version": "1.66.0",
   "type": "module",
   "sideEffects": [
     "*.css",
@@ -16,7 +16,7 @@
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
-    "unipo-siakad-sdk": "^1.0.0 || ^2.0.0"
+    "unipo-siakad-sdk": "^1.0.0 || ^2.0.0 || ^3.0.0"
   },
   "peerDependenciesMeta": {
     "unipo-siakad-sdk": {
@@ -40,7 +40,7 @@
     "leaflet": "1.9.4",
     "lucide-react": "1.73.0",
     "qrcode-generator": "2.0.4",
-    "unipo-ui-tokens": "1.65.1"
+    "unipo-ui-tokens": "1.66.0"
   },
   "devDependencies": {
     "@date-fns/tz": "1.5.0",

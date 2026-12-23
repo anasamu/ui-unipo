@@ -136,6 +136,8 @@ export interface IndeksKatalog {
   modul: ModulIndeks[];
   /** Path sumber -> kunci modul. */
   peta: Record<string, string>;
+  /** Segmen pertama setelah /v1/ -> kunci modul yang memuat endpoint-nya. */
+  segmen?: Record<string, string[]>;
 }
 
 export type Baris = Record<string, any>;

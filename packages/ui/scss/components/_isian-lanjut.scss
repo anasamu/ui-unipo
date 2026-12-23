@@ -1,0 +1,629 @@
+@use '../mixins' as *;
+
+// ================================================================ IsianSandi & IsianPola
+.u-sandi-caps {
+  margin: 0;
+  color: var(--u-warning);
+  font-size: var(--u-text-xs);
+  &:not(:empty) {
+    margin-top: var(--u-space-1);
+  }
+}
+.u-sandi-aturan {
+  list-style: none;
+  display: grid;
+  gap: var(--u-space-1);
+  margin: var(--u-space-2) 0 0;
+  padding: 0;
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-sm);
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--u-space-2);
+  }
+  svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  [data-ok] {
+    color: var(--u-foreground);
+    svg {
+      color: var(--u-success);
+    }
+  }
+}
+.u-isian-pola {
+  font-variant-numeric: tabular-nums;
+}
+
+// ================================================================ TandaTangan
+.u-ttd-bidang {
+  position: relative;
+  border: 1px solid var(--u-input);
+  border-radius: var(--u-radius);
+  background: var(--u-background);
+  overflow: hidden;
+  // Garis dasar tempat menulis.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto var(--u-space-6) 25%;
+    border-top: 1px dashed var(--u-border);
+    pointer-events: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--u-foreground);
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .u-ttd[data-disabled] & {
+    opacity: 0.6;
+    canvas {
+      cursor: not-allowed;
+    }
+  }
+}
+.u-ttd-petunjuk {
+  position: absolute;
+  inset: auto 0 calc(25% + var(--u-space-2));
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-sm);
+  text-align: center;
+  pointer-events: none;
+}
+.u-ttd-aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--u-space-1);
+  margin-top: var(--u-space-1);
+}
+
+// ================================================================ PotongGambar
+.u-potong {
+  display: grid;
+  gap: var(--u-space-3);
+  max-width: 24rem;
+}
+.u-potong-bingkai {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--u-radius);
+  background: var(--u-muted);
+  cursor: grab;
+  touch-action: none;
+  &:active {
+    cursor: grabbing;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  &[data-bentuk='bulat'] {
+    border-radius: 50%;
+  }
+  img {
+    position: absolute;
+    max-width: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  p {
+    margin: 0;
+    padding: var(--u-space-6);
+    color: var(--u-danger);
+    font-size: var(--u-text-sm);
+    text-align: center;
+  }
+}
+.u-potong-zum {
+  display: flex;
+  align-items: center;
+  gap: var(--u-space-2);
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 1.5rem;
+    accent-color: var(--u-primary);
+  }
+}
+
+// ================================================================ TabelBanding
+.u-banding {
+  display: grid;
+  gap: var(--u-space-3);
+  min-width: 0;
+}
+.u-banding-saring {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--u-space-2);
+  font-size: var(--u-text-sm);
+}
+.u-banding-gulir {
+  // Teks tersembunyi untuk pembaca layar ikut tergulir, tidak melebarkan halaman.
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--u-border);
+  border-radius: calc(var(--u-radius) + 2px);
+  background: var(--u-card);
+  &:focus-visible {
+    @include focus-ring;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--u-text-sm);
+  }
+  :is(th, td) {
+    min-width: 9rem;
+    padding: var(--u-space-3) var(--u-space-4);
+    border-bottom: 1px solid var(--u-border);
+    font-weight: var(--u-weight-regular);
+    text-align: start;
+    vertical-align: top;
+    &:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--u-card);
+    }
+    &[data-utama] {
+      background: color-mix(in oklab, var(--u-primary) 5%, var(--u-card));
+    }
+  }
+  tbody:last-child tr:last-child > * {
+    border-bottom: 0;
+  }
+  thead th {
+    > * {
+      margin-bottom: var(--u-space-2);
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+.u-banding-judul {
+  display: block;
+  font-size: var(--u-text-md);
+  font-weight: var(--u-weight-semibold);
+}
+.u-banding-ket {
+  display: block;
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-xs);
+}
+.u-banding-grup th:first-child {
+  background: var(--u-surface);
+  font-weight: var(--u-weight-semibold);
+  padding-block: var(--u-space-2);
+  > span {
+    position: sticky;
+    left: var(--u-space-4);
+  }
+}
+.u-banding-tanda {
+  color: var(--u-muted-foreground);
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  &[data-ada] {
+    color: var(--u-success);
+  }
+}
+
+// ================================================================ BandingTeks
+.u-beda {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--u-leading-relaxed);
+}
+.u-beda,
+.u-beda-baris {
+  ins,
+  del {
+    border-radius: 3px;
+    padding-inline: 1px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  ins {
+    background: color-mix(in oklab, var(--u-success) 18%, transparent);
+    text-decoration: none;
+  }
+  del {
+    background: color-mix(in oklab, var(--u-danger) 16%, transparent);
+    text-decoration-color: color-mix(in oklab, var(--u-danger) 70%, transparent);
+  }
+}
+.u-beda-sama {
+  margin: 0;
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-sm);
+}
+.u-beda-bingkai {
+  container-type: inline-size;
+}
+.u-beda-dampingan {
+  display: grid;
+  gap: var(--u-space-4);
+  @container (min-width: 36rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  section {
+    min-width: 0;
+    padding: var(--u-space-4);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius);
+    background: var(--u-card);
+  }
+  h4 {
+    margin: 0 0 var(--u-space-2);
+    color: var(--u-muted-foreground);
+    font-size: var(--u-text-sm);
+    font-weight: var(--u-weight-medium);
+  }
+}
+.u-beda-baris {
+  overflow-x: auto;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius);
+  background: var(--u-card);
+  font-family: var(--u-font-mono);
+  font-size: var(--u-text-sm);
+  &:focus-visible {
+    @include focus-ring;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  td {
+    padding: 2px var(--u-space-3);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+  tr[data-jenis='tambah'] {
+    background: color-mix(in oklab, var(--u-success) 10%, transparent);
+  }
+  tr[data-jenis='hapus'] {
+    background: color-mix(in oklab, var(--u-danger) 9%, transparent);
+  }
+  :is(ins, del) {
+    background: none;
+    text-decoration: none;
+  }
+  tr[data-jenis='lewat'] td {
+    background: var(--u-surface);
+    color: var(--u-muted-foreground);
+    font-family: var(--u-font-sans);
+    font-size: var(--u-text-xs);
+    text-align: center;
+  }
+}
+.u-beda-baris .u-beda-no {
+  width: 1%;
+  min-width: 2.25rem;
+  padding-inline: var(--u-space-2);
+  color: var(--u-muted-foreground);
+  text-align: end;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// ================================================================ PenampilJson
+.u-json {
+  position: relative;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius);
+  background: var(--u-surface);
+  font-family: var(--u-font-mono);
+  font-size: var(--u-text-sm);
+}
+.u-json-salin {
+  position: absolute;
+  top: var(--u-space-2);
+  right: var(--u-space-3);
+  z-index: 1;
+  background: var(--u-surface);
+}
+.u-json-isi {
+  overflow: auto;
+  padding: var(--u-space-3);
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+}
+.u-json-baris {
+  display: flex;
+  align-items: baseline;
+  gap: var(--u-space-2);
+  padding: 2px 0 2px var(--u-space-5);
+  list-style: none;
+}
+summary.u-json-baris {
+  padding-inline-start: 0;
+  border-radius: var(--u-radius-sm);
+  cursor: pointer;
+  &::-webkit-details-marker {
+    display: none;
+  }
+  svg {
+    flex: none;
+    align-self: center;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-inline-end: -2px;
+    color: var(--u-muted-foreground);
+    transition: rotate var(--u-duration-fast);
+  }
+  details[open] > & svg {
+    rotate: 90deg;
+  }
+  &:focus-visible {
+    @include focus-ring(0);
+  }
+}
+.u-json-anak {
+  margin-inline-start: 0.4375rem;
+  padding-inline-start: var(--u-space-3);
+  border-inline-start: 1px solid var(--u-border);
+}
+.u-json-kunci {
+  flex: none;
+  color: var(--u-muted-foreground);
+  &::after {
+    content: ':';
+  }
+}
+.u-json-nilai {
+  overflow-wrap: anywhere;
+  &[data-tipe='number'] {
+    color: var(--u-info);
+  }
+  &[data-tipe='boolean'] {
+    color: var(--u-warning);
+  }
+  &[data-tipe='null'] {
+    color: var(--u-muted-foreground);
+  }
+}
+.u-json-ringkas {
+  color: var(--u-muted-foreground);
+  font-family: var(--u-font-sans);
+  font-size: var(--u-text-xs);
+}
+.u-json-lagi {
+  padding: var(--u-space-1) var(--u-space-5);
+  border: 0;
+  background: transparent;
+  color: var(--u-primary);
+  font: inherit;
+  cursor: pointer;
+  &:focus-visible {
+    @include focus-ring(0);
+  }
+}
+
+// ================================================================ DaftarVirtual & GulirMuat
+.u-virtual {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius);
+  background: var(--u-card);
+  // Tinggi baris yang baru diukur tidak menggeser posisi baca dua kali.
+  overflow-anchor: none;
+  &:focus-visible {
+    @include focus-ring;
+  }
+  > div {
+    position: relative;
+  }
+}
+.u-virtual-baris {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.u-gulir-muat-kaki {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--u-space-2);
+  padding-block: var(--u-space-4);
+  color: var(--u-muted-foreground);
+  font-size: var(--u-text-sm);
+  p {
+    margin: 0;
+    color: var(--u-danger);
+  }
+}
+
+// ================================================================ Komentar
+.u-komentar {
+  display: grid;
+  gap: var(--u-space-4);
+  min-width: 0;
+  ol {
+    list-style: none;
+    display: grid;
+    gap: var(--u-space-4);
+    margin: 0;
+    padding: 0;
+  }
+  li > ol {
+    margin-top: var(--u-space-4);
+    margin-inline-start: 1rem;
+    padding-inline-start: var(--u-space-6);
+    border-inline-start: 1px solid var(--u-border);
+  }
+  &[data-varian='kartu'] > ol > li {
+    padding: var(--u-space-4);
+    border: 1px solid var(--u-border);
+    border-radius: calc(var(--u-radius) + 2px);
+    background: var(--u-card);
+  }
+}
+.u-komentar-butir {
+  display: flex;
+  gap: var(--u-space-3);
+}
+.u-komentar-badan {
+  flex: 1;
+  min-width: 0;
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--u-space-2);
+    color: var(--u-muted-foreground);
+    font-size: var(--u-text-xs);
+    b {
+      color: var(--u-foreground);
+      font-size: var(--u-text-base);
+      font-weight: var(--u-weight-semibold);
+    }
+  }
+}
+.u-komentar-isi {
+  margin-top: 2px;
+  line-height: var(--u-leading-normal);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.u-komentar-aksi {
+  display: flex;
+  gap: var(--u-space-1);
+  margin-top: var(--u-space-1);
+  margin-inline-start: calc(var(--u-space-2) * -1);
+}
+.u-komentar-tulis {
+  display: grid;
+  gap: var(--u-space-2);
+}
+.u-komentar-kaki {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--u-space-2);
+  > span {
+    margin-inline-end: auto;
+    color: var(--u-muted-foreground);
+    font-size: var(--u-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.u-komentar-kosong {
+  margin: 0;
+  color: var(--u-muted-foreground);
+}
+
+// ================================================================ HitungMundur
+.u-mundur {
+  display: inline-flex;
+  gap: var(--u-space-2);
+  font-variant-numeric: tabular-nums;
+  b {
+    font-weight: var(--u-weight-semibold);
+  }
+  &[data-varian='teks'] {
+    gap: var(--u-space-1);
+  }
+  &[data-varian='kotak'] > span {
+    display: grid;
+    justify-items: center;
+    min-width: 3.5rem;
+    padding: var(--u-space-2);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius);
+    background: var(--u-card);
+    color: var(--u-muted-foreground);
+    font-size: var(--u-text-xs);
+    b {
+      color: var(--u-foreground);
+      font-size: var(--u-text-2xl);
+      line-height: var(--u-leading-tight);
+    }
+  }
+  &[data-mendesak],
+  &[data-mendesak][data-varian='kotak'] b {
+    color: var(--u-danger);
+  }
+}
+.u-mundur-habis {
+  color: var(--u-muted-foreground);
+}
+
+// ================================================================ RincianEndpoint & FormEndpoint
+.u-rincian,
+.u-form-endpoint {
+  display: grid;
+  gap: var(--u-space-6);
+  min-width: 0;
+  h3 {
+    margin: 0 0 var(--u-space-3);
+    font-size: var(--u-text-md);
+    font-weight: var(--u-weight-semibold);
+  }
+  section {
+    min-width: 0;
+  }
+}
+.u-form-endpoint-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--u-space-3);
+  p,
+  small {
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: var(--u-text-sm);
+  }
+  p {
+    color: var(--u-danger);
+  }
+}
+.u-potong-zum input[type='range'] {
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--u-border-strong, var(--u-border));
+  }
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--u-border-strong, var(--u-border));
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--u-primary);
+  }
+  &::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--u-primary);
+  }
+}
